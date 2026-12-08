@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Events - UniHive Admin{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-5 gap-3" data-aos="fade-up">
+        <div>
+            <h1 class="display-6 fw-bold text-primary mb-2">Manage Events</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'admin_dashboard' %}">Admin Panel</a></li>
+                    <li class="breadcrumb-item active">Events</li>
+                </ol>
+            </nav>
+        </div>
+        <a href="{% url 'admin_create_event' %}" class="btn btn-success rounded-pill px-4 py-2">
+            <i class="bi bi-calendar-plus me-2"></i>Create New Event
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden" data-aos="fade-up" data-aos-delay="100">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="px-4 py-3">Event Title</th>
+                        <th class="py-3">Club</th>
+                        <th class="py-3">Date & Time</th>
+                        <th class="py-3">Location</th>
+                        <th class="py-3 text-center">Registered</th>
+                        <th class="py-3 text-center">Status</th>
+                        <th class="py-3 text-end px-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in events %}
+                    <tr>
+                        <td class="px-4">
+                            <div class="fw-bold text-primary">{{ event.title }}</div>
+                        </td>
+                        <td>
+                            <span class="small fw-bold">{{ event.club.name }}</span>
+                        </td>
+                        <td>
+                            <div class="small fw-bold">{{ event.event_date|date:"M d, Y" }}</div>
+                            <div class="text-muted smaller">{{ event.event_date|date:"h:i A" }}</div>
+                        </td>
+                        <td class="small">{{ event.location }}</td>
+                        <td class="text-center small">
+                            <span class="badge bg-primary rounded-pill">{{ event.registration_list|length }}/{{ event.max_participants }}</span>
+                        </td>
+                        <td class="text-center">
+                            {% if event.is_open %}
+                                <span class="badge bg-success rounded-pill">Open</span>
+                            {% else %}
+                                <span class="badge bg-secondary rounded-pill">Closed</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end px-4">
+                            <div class="d-flex justify-content-end gap-2">
+                                <button class="btn btn-sm btn-outline-primary rounded-pill px-3" data-bs-toggle="collapse" data-bs-target="#reg-{{ event.pk }}">
+                                    View Registrations
+                                </button>
+                                <a href="{% url 'event_detail' event.slug %}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">View</a>
+                                <form method="POST" action="{% url 'admin_toggle_event' event.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-warning rounded-pill px-3">
+                                        {% if event.is_open %}Close{% else %}Open{% endif %}
+                                    </button>
+                                </form>
+                                <form method="POST" action="{% url 'admin_send_event_notification' event.pk %}" class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-info text-white rounded-pill px-3">Remind</button>
+                                </form>
+                                <form method="POST" action="{% url 'admin_delete_event' event.pk %}" class="d-inline" onsubmit="return confirm('Delete this event?')">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr class="collapse" id="reg-{{ event.pk }}">
+                        <td colspan="7" class="bg-light p-3">
+                            <div class="card border-0 shadow-none bg-transparent">
+                                <div class="card-body p-0">
+                                    {% if event.registration_list %}
+                                    <div class="table-responsive">
+                                        <table class="table table-sm table-borderless mb-0">
+                                            <thead>
+                                                <tr class="text-muted small">
+                                                    <th>Student Name</th>
+                                                    <th>Email</th>
+                                                    <th>Registered At</th>
+                                                    <th class="text-center">Attended</th>
+                                                    <th class="text-end">Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for reg in event.registration_list %}
+                                                <tr class="small">
+                                                    <td>{{ reg.student.profile.full_name|default:reg.student.email }}</td>
+                                                    <td>{{ reg.student.email }}</td>
+                                                    <td>{{ reg.registered_at|date:"M d, Y" }}</td>
+                                                    <td class="text-center">
+                                                        {% if reg.attended %}
+                                                            <span class="badge bg-success rounded-pill">Yes</span>
+                                                        {% else %}
+                                                            <span class="badge bg-secondary rounded-pill">No</span>
+                                                        {% endif %}
+                                                    </td>
+                                                    <td class="text-end">
+                                                        <form method="POST" action="{% url 'admin_mark_attended' event.pk reg.pk %}" class="d-inline">
+                                                            {% csrf_token %}
+                                                            <button type="submit" class="btn btn-xs btn-outline-primary rounded-pill py-0 px-2" style="font-size: 0.75rem;">
+                                                                Toggle Attendance
+                                                            </button>
+                                                        </form>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {% else %}
+                                    <p class="text-muted mb-0 text-center py-2">No registrations yet.</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">No events found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

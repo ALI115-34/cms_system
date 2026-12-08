@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - UniHive{% endblock %}
+
+{% block content %}
+<div class="bg-light py-4 border-bottom mb-5">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                <li class="breadcrumb-item active">{{ title }}</li>
+            </ol>
+        </nav>
+        <h1 class="fw-bold text-primary">{{ title }}</h1>
+        {% if club %}
+            <p class="text-muted">Posting to: {{ club.name }}</p>
+        {% else %}
+            <p class="text-muted">Posting a global announcement</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row g-5">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm p-4 p-md-5 rounded-4" data-aos="fade-right">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label for="title" class="form-label fw-bold">Announcement Title</label>
+                        <input type="text" name="title" id="title" class="form-control" required placeholder="Enter a catchy title">
+                    </div>
+                    <div class="mb-4">
+                        <label for="content" class="form-label fw-bold">Content</label>
+                        <textarea name="content" id="content" class="form-control" rows="8" required placeholder="Write your announcement message here..."></textarea>
+                    </div>
+                    <div class="mb-4 form-check form-switch">
+                        <input class="form-check-input" type="checkbox" name="is_pinned" id="is_pinned">
+                        <label class="form-check-label fw-bold" for="is_pinned">Pin this announcement</label>
+                        <div class="form-text text-muted small">Pinned announcements stay at the top of the list.</div>
+                    </div>
+                    
+                    <div class="d-grid mt-5">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold py-3 shadow-sm">
+                            <i class="bi bi-send-fill me-2"></i>Post Announcement
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="sticky-top" style="top: 100px;">
+                <h4 class="fw-bold text-primary mb-4">Live Preview</h4>
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden" data-aos="fade-left">
+                    <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-light-blue text-primary rounded-pill px-3">
+                                {% if club %}{{ club.name }}{% else %}Global{% endif %}
+                            </span>
+                            <span class="text-muted small">Just now</span>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <h3 id="preview-title" class="fw-bold text-primary mb-3">Announcement Title</h3>
+                        <div id="preview-content" class="text-muted lead fs-6">Your announcement content will appear here as you type.</div>
+                    </div>
+                    <div class="card-footer bg-light border-0 p-4">
+                        <div class="d-flex align-items-center">
+                            {% if user.profile.profile_picture %}
+                                <img src="{{ user.profile.profile_picture.url }}" class="rounded-circle me-3" width="40" height="40">
+                            {% else %}
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                    {{ user.profile.full_name|slice:":1" }}
+                                </div>
+                            {% endif %}
+                            <div>
+                                <div class="fw-bold small">{{ user.profile.full_name }}</div>
+                                <div class="text-muted small">Posted by</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const titleInput = document.getElementById('title');
+    const contentInput = document.getElementById('content');
+    const previewTitle = document.getElementById('preview-title');
+    const previewContent = document.getElementById('preview-content');
+
+    titleInput.addEventListener('input', () => {
+        previewTitle.textContent = titleInput.value || 'Announcement Title';
+    });
+
+    contentInput.addEventListener('input', () => {
+        previewContent.textContent = contentInput.value || 'Your announcement content will appear here as you type.';
+    });
+</script>
+{% endblock %}

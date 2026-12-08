@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Explore Clubs - UniHive{% endblock %}
+
+{% block content %}
+<div class="bg-light py-4 border-bottom mb-5">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                <li class="breadcrumb-item active">Clubs</li>
+            </ol>
+        </nav>
+        <h1 class="fw-bold text-primary">Explore Clubs</h1>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row g-4">
+        <!-- Filters & Search -->
+        <div class="col-lg-3">
+            <div class="card p-4 border-0 shadow-sm mb-4">
+                <h5 class="fw-bold mb-3">Search</h5>
+                <form method="get" action="{% url 'club_list' %}">
+                    <div class="input-group">
+                        <input type="text" name="q" class="form-control" placeholder="Search clubs..." value="{{ query }}">
+                        <button class="btn btn-primary" type="submit">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card p-4 border-0 shadow-sm">
+                <h5 class="fw-bold mb-3">Categories</h5>
+                <div class="nav flex-column nav-pills">
+                    <a class="nav-link {% if not selected_category or selected_category == 'All' %}active{% endif %}" href="{% url 'club_list' %}{% if query %}?q={{ query }}{% endif %}">All</a>
+                    {% for cat in categories %}
+                    <a class="nav-link {% if selected_category == cat %}active{% endif %}" href="?category={{ cat }}{% if query %}&q={{ query }}{% endif %}">{{ cat }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Club Grid -->
+        <div class="col-lg-9">
+            <div class="row g-4">
+                {% for club in page_obj %}
+                <div class="col-md-6 col-xl-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:1 }}00">
+                    <div class="card h-100 text-center p-4">
+                        <div class="mb-3 mx-auto">
+                            {% if club.logo %}
+                                <img src="{{ club.logo.url }}" class="rounded-circle border p-1" width="80" height="80" style="object-fit: cover;">
+                            {% else %}
+                                <div class="bg-light-blue text-primary rounded-circle d-flex align-items-center justify-content-center border" style="width: 80px; height: 80px; font-size: 2rem;">
+                                    {{ club.name|slice:":1" }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <h5 class="fw-bold mb-1 text-truncate">{{ club.name }}</h5>
+                        <div class="mb-3">
+                            <span class="badge rounded-pill bg-light-blue text-primary px-3">{{ club.category }}</span>
+                        </div>
+                        <p class="text-muted small mb-4 flex-grow-1">{{ club.short_description|truncatechars:100 }}</p>
+                        <div class="d-flex justify-content-between align-items-center mt-auto pt-3 border-top">
+                            <span class="text-muted small"><i class="bi bi-people me-1"></i>{{ club.member_count }} Members</span>
+                            <a href="{% url 'club_detail' club.slug %}" class="btn btn-primary btn-sm rounded-pill px-3">View Details</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-5">
+                    <div class="mb-4">
+                        <i class="bi bi-search display-1 text-muted"></i>
+                    </div>
+                    <h3 class="text-muted">No clubs found</h3>
+                    <p class="text-muted">Try adjusting your search or filters to find what you're looking for.</p>
+                    <a href="{% url 'club_list' %}" class="btn btn-outline-primary rounded-pill mt-3">Clear All Filters</a>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if page_obj.has_other_pages %}
+            <nav class="mt-5">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">&laquo;</a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for i in page_obj.paginator.page_range %}
+                        {% if page_obj.number == i %}
+                        <li class="page-item active"><span class="page-link">{{ i }}</span></li>
+                        {% else %}
+                        <li class="page-item"><a class="page-link" href="?page={{ i }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">{{ i }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if selected_category %}&category={{ selected_category }}{% endif %}">&raquo;</a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

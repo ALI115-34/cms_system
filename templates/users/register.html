@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Register - UniHive{% endblock %}
+
+{% block content %}
+<div class="container-fluid min-vh-100 p-0 overflow-hidden">
+    <div class="row g-0 min-vh-100">
+        <!-- Left Side: Branding -->
+        <div class="col-lg-5 d-none d-lg-flex align-items-center justify-content-center hero text-white p-5">
+            <div class="text-center" data-aos="fade-right">
+                <h1 class="display-3 fw-bold mb-3">Join UniHive</h1>
+                <p class="lead fs-4 mb-5">Your journey starts here.</p>
+                
+                <div class="text-start mx-auto" style="max-width: 350px;">
+                    <div class="d-flex align-items-center mb-4">
+                        <i class="bi bi-check2-circle fs-3 me-3 text-white"></i>
+                        <div class="fs-5">Create a student profile</div>
+                    </div>
+                    <div class="d-flex align-items-center mb-4">
+                        <i class="bi bi-check2-circle fs-3 me-3 text-white"></i>
+                        <div class="fs-5">Join campus communities</div>
+                    </div>
+                    <div class="d-flex align-items-center mb-4">
+                        <i class="bi bi-check2-circle fs-3 me-3 text-white"></i>
+                        <div class="fs-5">Register for events</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Side: Register Card -->
+        <div class="col-lg-7 d-flex align-items-center justify-content-center bg-light-bg py-5 px-4 overflow-auto">
+            <!-- On mobile, show the gradient as background -->
+            <div class="d-lg-none position-absolute top-0 start-0 w-100 h-100 hero z-index-0"></div>
+            
+            <div class="card p-4 p-md-5 shadow-lg border-0 w-100 position-relative z-index-1 my-5" style="max-width: 700px; border-radius: 20px;" data-aos="zoom-in">
+                <div class="text-center mb-5">
+                    <h2 class="fw-bold text-primary display-6">Create Account</h2>
+                    <p class="text-muted">Fill in your details to join the UniHive community</p>
+                </div>
+                
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            {{ form.full_name|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.student_id|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.email|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.department|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.year_of_study|as_crispy_field }}
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            {{ form.profile_picture|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.password|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.confirm_password|as_crispy_field }}
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold py-3 shadow-sm">Create My Account</button>
+                    </div>
+                </form>
+                
+                <div class="text-center mt-5">
+                    <p class="small text-muted mb-0">Already have an account? <a href="{% url 'account_login' %}" class="text-primary fw-bold text-decoration-none">Login here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ event.title }} - UniHive{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="position-relative overflow-hidden hero py-5 text-white" style="min-height: 400px; display: flex; align-items: center;">
+    {% if event.poster %}
+        <img src="{{ event.poster.url }}" class="position-absolute top-0 start-0 w-100 h-100" style="object-fit: cover; opacity: 0.3; filter: blur(10px);">
+    {% endif %}
+    <div class="container position-relative z-index-1" data-aos="fade-up">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-4">
+                        <li class="breadcrumb-item"><a href="/" class="text-white opacity-75">Home</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'event_list' %}" class="text-white opacity-75">Events</a></li>
+                        <li class="breadcrumb-item active text-white" aria-current="page">{{ event.title }}</li>
+                    </ol>
+                </nav>
+                <h1 class="display-3 fw-bold mb-4">{{ event.title }}</h1>
+                <div class="d-flex flex-wrap gap-4 fs-5 mb-5">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-calendar-check-fill me-2 text-primary-hover"></i>
+                        {{ event.event_date|date:"l, F d, Y" }}
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-clock-fill me-2 text-primary-hover"></i>
+                        {{ event.event_date|date:"h:i A" }}
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-geo-alt-fill me-2 text-primary-hover"></i>
+                        {{ event.location }}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 text-center text-lg-end mt-4 mt-lg-0">
+                <div class="bg-white p-4 rounded-4 shadow-lg text-dark d-inline-block text-center" style="min-width: 250px;">
+                    <div class="h5 fw-bold text-primary text-uppercase mb-3">Registration</div>
+                    <div class="display-5 fw-bold text-primary mb-2">{{ event.registered_count }}/{{ event.max_participants }}</div>
+                    <div class="text-muted small mb-4">Spots occupied</div>
+                    
+                    <!-- Progress Bar -->
+                    <div class="progress rounded-pill mb-4" style="height: 10px;">
+                        <div class="progress-bar {% if registration_percent < 50 %}bg-success{% elif registration_percent < 80 %}bg-warning{% else %}bg-danger{% endif %}" role="progressbar" style="width: {{ registration_percent|default:0 }}%;" aria-valuenow="{{ registration_percent|default:0 }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        {% if not user.is_authenticated %}
+                            <a href="{% url 'account_login' %}?next={{ request.path }}" class="btn btn-primary rounded-pill py-3 fw-bold shadow-sm">Login to Register</a>
+                        {% elif is_registered %}
+                            <button class="btn btn-success rounded-pill py-3 fw-bold" disabled>
+                                <i class="bi bi-check-circle-fill me-2"></i>Registered ✓
+                            </button>
+                        {% elif not event.is_public and not is_member and not request.user.is_staff %}
+                            <div class="alert alert-warning mb-0 border-0 rounded-4 p-3 text-start">
+                                <i class="bi bi-lock-fill me-2"></i>
+                                This event is for <strong>{{ event.club.name }}</strong> members only.
+                                <a href="{% url 'club_detail' event.club.slug %}" class="alert-link">Join the club</a> to register.
+                            </div>
+                        {% elif event.is_full %}
+                            <button class="btn btn-secondary rounded-pill py-3 fw-bold" disabled>Event Full</button>
+                        {% elif not event.is_open %}
+                            <button class="btn btn-secondary rounded-pill py-3 fw-bold" disabled>Registration Closed</button>
+                        {% else %}
+                            <form method="post" action="{% url 'event_register' event.slug %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary rounded-pill py-3 fw-bold w-100 shadow-sm">Register Now</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container py-5 mt-4">
+    <div class="row g-5">
+        <!-- Event Details -->
+        <div class="col-lg-8" data-aos="fade-right">
+            <div class="card border-0 shadow-sm p-4 p-md-5 mb-5 rounded-4">
+                <h3 class="fw-bold text-primary mb-4">Event Description</h3>
+                <div class="lead text-muted">{{ event.description|linebreaks }}</div>
+            </div>
+            
+            <div class="row g-4 mb-5">
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm p-4 h-100 rounded-4">
+                        <h5 class="fw-bold text-primary mb-3"><i class="bi bi-mortarboard-fill me-2"></i>Organized By</h5>
+                        <div class="d-flex align-items-center">
+                            {% if event.club.logo %}
+                                <img src="{{ event.club.logo.url }}" class="rounded-circle me-3" width="60" height="60" style="object-fit: cover;">
+                            {% else %}
+                                <div class="bg-light-blue text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                                    {{ event.club.name|slice:":1" }}
+                                </div>
+                            {% endif %}
+                            <div>
+                                <div class="h5 fw-bold mb-0">{{ event.club.name }}</div>
+                                <a href="{% url 'club_detail' event.club.slug %}" class="text-primary small text-decoration-none">View Club Profile</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card border-0 shadow-sm p-4 h-100 rounded-4">
+                        <h5 class="fw-bold text-primary mb-3"><i class="bi bi-person-circle me-2"></i>Event Coordinator</h5>
+                        <div class="d-flex align-items-center">
+                            {% if event.created_by and event.created_by.profile.profile_picture %}
+                                <img src="{{ event.created_by.profile.profile_picture.url }}" class="rounded-circle me-3" width="60" height="60" style="object-fit: cover;">
+                            {% else %}
+                                <div class="bg-light-blue text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                                    {{ event.created_by.profile.full_name|slice:":1"|default:"E" }}
+                                </div>
+                            {% endif %}
+                            <div>
+                                <div class="h5 fw-bold mb-0">{{ event.created_by.profile.full_name|default:"Event Coordinator" }}</div>
+                                <div class="text-muted small">Club Leader</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4" data-aos="fade-left">
+            <div class="card border-0 shadow-sm overflow-hidden rounded-4 sticky-top" style="top: 100px;">
+                {% if event.poster %}
+                    <img src="{{ event.poster.url }}" class="card-img-top w-100" style="object-fit: cover;">
+                {% endif %}
+                <div class="card-body p-4 text-center">
+                    <h5 class="fw-bold mb-3">Event Location</h5>
+                    <p class="text-muted mb-4"><i class="bi bi-geo-alt-fill me-2 text-primary"></i>{{ event.location }}</p>
+                    <div class="d-grid">
+                        <a href="https://maps.google.com/?q={{ event.location|urlencode }}" target="_blank" class="btn btn-outline-primary rounded-pill py-2">Get Directions</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

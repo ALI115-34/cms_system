@@ -1,0 +1,28 @@
+{% extends "base.html" %} 
+{% load crispy_forms_tags %} 
+{% block content %} 
+<div class="min-vh-100 d-flex" style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);"> 
+  <div class="col-md-6 d-none d-md-flex flex-column justify-content-center align-items-center text-white p-5"> 
+    <h1 class="display-4 fw-bold mb-3" style="color:white;">UniHive</h1> 
+    <p class="fs-5 mb-4" style="color:rgba(255,255,255,0.85);">Discover. Join. Lead.</p> 
+    <ul class="list-unstyled"> 
+      <li class="mb-3"><i class="bi bi-check-circle-fill me-2"></i>Browse and join university clubs</li> 
+      <li class="mb-3"><i class="bi bi-check-circle-fill me-2"></i>Register for upcoming events</li> 
+      <li class="mb-3"><i class="bi bi-check-circle-fill me-2"></i>Get notified about announcements</li> 
+    </ul> 
+  </div> 
+  <div class="col-md-6 d-flex align-items-center justify-content-center p-4" style="background:#fff;"> 
+    <div class="card border-0 shadow-lg p-4" style="width:100%;max-width:420px;border-radius:16px;"> 
+      <h2 class="fw-bold mb-1" style="color:var(--primary);">Join UniHive</h2> 
+      <p class="text-muted mb-4">Create your account to get started</p> 
+      <form method="POST" action="{% url 'account_signup' %}"> 
+        {% csrf_token %} 
+        {{ form|crispy }} 
+        <button type="submit" class="btn btn-primary w-100 py-2 mt-2 fw-semibold">Register</button> 
+      </form> 
+      <hr> 
+      <p class="text-center mb-0 small">Already have an account? <a href="{% url 'account_login' %}" class="fw-bold" style="color:var(--primary);">Sign In here</a></p> 
+    </div> 
+  </div> 
+</div> 
+{% endblock %} 

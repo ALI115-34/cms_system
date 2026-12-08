@@ -1,0 +1,8 @@
+django
+djangorestframework
+django-allauth>=65.0.0
+pillow
+django-crispy-forms
+crispy-bootstrap5
+whitenoise
+python-decouple

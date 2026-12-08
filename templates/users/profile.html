@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile - UniHive{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Profile Header -->
+    <div class="card border-0 shadow-sm p-4 p-md-5 mb-5 rounded-4" data-aos="fade-up">
+        <div id="profile-view">
+            <div class="row align-items-center">
+                <div class="col-md-3 text-center mb-4 mb-md-0">
+                    {% if profile.profile_picture %}
+                        <img src="{{ profile.profile_picture.url }}" class="rounded-circle shadow" width="150" height="150" style="object-fit: cover; border: 5px solid #fff;">
+                    {% else %}
+                        <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center shadow" style="width: 150px; height: 150px; font-size: 4rem;">
+                            {{ profile.full_name|slice:":1" }}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="col-md-6 text-center text-md-start">
+                    <h2 class="fw-bold text-primary mb-1">{{ profile.full_name }}</h2>
+                    <p class="text-muted mb-3">{{ profile.user.email }}</p>
+                    <div class="d-flex flex-wrap justify-content-center justify-content-md-start gap-3 mb-3">
+                        <span class="badge bg-light-blue text-primary rounded-pill px-3 py-2">ID: {{ profile.student_id }}</span>
+                        <span class="badge bg-light-blue text-primary rounded-pill px-3 py-2">{{ profile.get_department_display }}</span>
+                        <span class="badge bg-light-blue text-primary rounded-pill px-3 py-2">Year {{ profile.year_of_study }}</span>
+                    </div>
+                    <p class="text-muted lead fs-6">{{ profile.bio|default:"No bio added yet." }}</p>
+                </div>
+                <div class="col-md-3 text-center text-md-end mt-4 mt-md-0">
+                    <button id="edit-profile-btn" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                        <i class="bi bi-pencil-square me-2"></i>Edit Profile
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Edit Mode (Hidden by default) -->
+        <div id="profile-edit" style="display: none;">
+            <h3 class="fw-bold text-primary mb-4">Edit Profile</h3>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Full Name</label>
+                        <input type="text" name="full_name" class="form-control" value="{{ profile.full_name }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Department</label>
+                        <select name="department" class="form-select">
+                            {% for code, name in departments %}
+                                <option value="{{ code }}" {% if profile.department == code %}selected{% endif %}>{{ name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Year of Study</label>
+                        <select name="year_of_study" class="form-select">
+                            {% for year in years %}
+                                <option value="{{ year }}" {% if profile.year_of_study == year %}selected{% endif %}>Year {{ year }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Profile Picture</label>
+                        <input type="file" name="profile_picture" class="form-control">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Bio</label>
+                        <textarea name="bio" class="form-control" rows="4">{{ profile.bio }}</textarea>
+                    </div>
+                </div>
+                <div class="mt-5 d-flex gap-3">
+                    <button type="submit" class="btn btn-primary rounded-pill px-5 fw-bold py-3 shadow-sm">Save Changes</button>
+                    <button type="button" onclick="location.reload()" class="btn btn-outline-secondary rounded-pill px-5 fw-bold py-3">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Activity Tabs -->
+    <div class="card border-0 shadow-sm overflow-hidden rounded-4" data-aos="fade-up" data-aos-delay="100">
+        <ul class="nav nav-tabs bg-light border-0 px-3 pt-3 gap-2" id="profileTabs">
+            <li class="nav-item">
+                <a class="nav-link active rounded-top-4 border-0 px-4 fw-bold" data-bs-toggle="tab" href="#my-clubs">My Clubs</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link rounded-top-4 border-0 px-4 fw-bold" data-bs-toggle="tab" href="#my-events">My Events</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link rounded-top-4 border-0 px-4 fw-bold" data-bs-toggle="tab" href="#announcements">Announcements</a>
+            </li>
+        </ul>
+        <div class="tab-content p-4 p-md-5">
+            <!-- My Clubs Tab -->
+            <div class="tab-pane fade show active" id="my-clubs">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="px-4">Club</th>
+                                <th>Category</th>
+                                <th>Status</th>
+                                <th class="text-end px-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for membership in my_memberships %}
+                            <tr>
+                                <td class="px-4">
+                                    <div class="d-flex align-items-center">
+                                        {% if membership.club.logo %}
+                                            <img src="{{ membership.club.logo.url }}" class="rounded-circle me-3" width="40" height="40" style="object-fit: cover;">
+                                        {% else %}
+                                            <div class="bg-light-blue text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                                {{ membership.club.name|slice:":1" }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="fw-bold text-primary">{{ membership.club.name }}</div>
+                                    </div>
+                                </td>
+                                <td><span class="badge bg-light-blue text-primary rounded-pill px-3">{{ membership.club.category }}</span></td>
+                                <td>
+                                    {% if membership.status == 'approved' %}
+                                        <span class="badge bg-success rounded-pill px-3">Approved</span>
+                                    {% elif membership.status == 'pending' %}
+                                        <span class="badge bg-warning text-dark rounded-pill px-3">Pending</span>
+                                    {% else %}
+                                        <span class="badge bg-danger rounded-pill px-3">Rejected</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end px-4">
+                                    <a href="{% url 'club_detail' membership.club.slug %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">View</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-5 text-muted">You haven't joined any clubs yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- My Events Tab -->
+            <div class="tab-pane fade" id="my-events">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="px-4">Event</th>
+                                <th>Club</th>
+                                <th>Date</th>
+                                <th>Attended</th>
+                                <th class="text-end px-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reg in my_events %}
+                            <tr>
+                                <td class="px-4">
+                                    <div class="fw-bold text-primary">{{ reg.event.title }}</div>
+                                    <div class="text-muted small">{{ reg.event.location }}</div>
+                                </td>
+                                <td class="small">{{ reg.event.club.name }}</td>
+                                <td class="small">{{ reg.event.event_date|date:"M d, Y" }}</td>
+                                <td>
+                                    {% if reg.attended %}
+                                        <span class="badge bg-success rounded-pill px-3">Yes</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary rounded-pill px-3">No</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end px-4">
+                                    <a href="{% url 'event_detail' reg.event.slug %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">View</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted">You haven't registered for any events yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Announcements Tab -->
+            <div class="tab-pane fade" id="announcements">
+                {% for ann in announcements %}
+                <div class="card p-4 border-0 bg-light mb-4 rounded-4 shadow-none">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-primary rounded-pill px-3 me-3">{{ ann.club.name }}</span>
+                            {% if ann.is_pinned %}<i class="bi bi-pin-angle-fill text-primary"></i>{% endif %}
+                        </div>
+                        <span class="text-muted small">{{ ann.created_at|timesince }} ago</span>
+                    </div>
+                    <h5 class="fw-bold text-primary mb-2">{{ ann.title }}</h5>
+                    <p class="text-muted lead fs-6 mb-4">{{ ann.content|linebreaks }}</p>
+                    <div class="d-flex align-items-center border-top pt-3">
+                        {% if ann.posted_by.profile.profile_picture %}
+                            <img src="{{ ann.posted_by.profile.profile_picture.url }}" class="rounded-circle me-3" width="30" height="30">
+                        {% endif %}
+                        <div class="text-muted small">Posted by <strong>{{ ann.posted_by.profile.full_name }}</strong></div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-5 text-muted">No announcements from your clubs yet.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Edit Club - {{ club.name }}{% endblock %}
+
+{% block content %}
+<div class="bg-light py-4 border-bottom mb-5">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'club_detail' club.slug %}">{{ club.name }}</a></li>
+                <li class="breadcrumb-item active">Edit Club</li>
+            </ol>
+        </nav>
+        <h1 class="fw-bold text-primary">Edit Club Information</h1>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm p-4 p-md-5" data-aos="fade-up">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-12 mb-4">
+                            {{ form.name|as_crispy_field }}
+                        </div>
+                        <div class="col-md-12 mb-4">
+                            {{ form.short_description|as_crispy_field }}
+                            <small class="text-muted">A brief summary (max 300 characters) shown on cards.</small>
+                        </div>
+                        <div class="col-md-12 mb-4">
+                            {{ form.description|as_crispy_field }}
+                            <small class="text-muted">Full details about your club.</small>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            {{ form.category|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            {{ form.max_members|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            {{ form.logo|as_crispy_field }}
+                            {% if club.logo %}
+                                <img src="{{ club.logo.url }}" class="rounded mt-2" width="100">
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            {{ form.banner_image|as_crispy_field }}
+                            {% if club.banner_image %}
+                                <img src="{{ club.banner_image.url }}" class="rounded mt-2" width="100">
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold py-3">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

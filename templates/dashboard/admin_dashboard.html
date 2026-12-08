@@ -1,0 +1,316 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - UniHive{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row align-items-center mb-5" data-aos="fade-up">
+        <div class="col-md-8 text-center text-md-start">
+            <h1 class="display-5 fw-bold text-primary mb-2">Admin Control Panel</h1>
+            <p class="lead text-muted">System-wide control and management.</p>
+        </div>
+        <div class="col-md-4 text-center text-md-end mt-4 mt-md-0">
+            <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center shadow" style="width: 100px; height: 100px; font-size: 2.5rem;">
+                <i class="bi bi-shield-lock-fill"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Row 1 -->
+    <div class="row g-4 mb-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="col-md-3">
+            <div class="card h-100 p-4 border-0 shadow-sm bg-primary text-white rounded-4">
+                <div class="d-flex align-items-center">
+                    <div class="bg-white bg-opacity-25 p-3 rounded-circle me-3">
+                        <i class="bi bi-people-fill fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="display-6 fw-bold">{{ total_users }}</div>
+                        <div class="text-uppercase small fw-bold opacity-75">Total Users</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100 p-4 border-0 shadow-sm bg-success text-white rounded-4">
+                <div class="d-flex align-items-center">
+                    <div class="bg-white bg-opacity-25 p-3 rounded-circle me-3">
+                        <i class="bi bi-mortarboard-fill fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="display-6 fw-bold">{{ active_clubs_count }}</div>
+                        <div class="text-uppercase small fw-bold opacity-75">Active Clubs</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card h-100 p-4 border-0 shadow-sm bg-warning text-dark rounded-4">
+                <div class="d-flex align-items-center">
+                    <div class="bg-dark bg-opacity-10 p-3 rounded-circle me-3">
+                        <i class="bi bi-calendar-event-fill fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="display-6 fw-bold">{{ events_this_month }}</div>
+                        <div class="text-uppercase small fw-bold opacity-75">Events This Month</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <a href="{% url 'admin_clubs' %}" class="text-decoration-none">
+                <div class="card h-100 p-4 border-0 shadow-sm bg-danger text-white rounded-4">
+                    <div class="d-flex align-items-center">
+                        <div class="bg-white bg-opacity-25 p-3 rounded-circle me-3">
+                            <i class="bi bi-exclamation-circle-fill fs-4"></i>
+                        </div>
+                        <div>
+                            <div class="display-6 fw-bold">{{ pending_memberships_count }}</div>
+                            <div class="text-uppercase small fw-bold opacity-75">Pending Requests</div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Row 2 -->
+    <div class="row g-4 mb-5" data-aos="fade-up" data-aos-delay="150">
+        <div class="col-md-6">
+            <div class="card h-100 p-4 border-0 shadow-sm bg-info text-white rounded-4">
+                <div class="d-flex align-items-center">
+                    <div class="bg-white bg-opacity-25 p-3 rounded-circle me-3">
+                        <i class="bi bi-pencil-square fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="display-6 fw-bold">{{ total_registrations }}</div>
+                        <div class="text-uppercase small fw-bold opacity-75">Total Event Registrations</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100 p-4 border-0 shadow-sm bg-secondary text-white rounded-4">
+                <div class="d-flex align-items-center">
+                    <div class="bg-white bg-opacity-25 p-3 rounded-circle me-3">
+                        <i class="bi bi-bell-fill fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="display-6 fw-bold">{{ total_notifications_sent }}</div>
+                        <div class="text-uppercase small fw-bold opacity-75">Total Notifications Sent</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="mb-5" data-aos="fade-up" data-aos-delay="200">
+        <h3 class="fw-bold text-primary mb-4">Quick Actions</h3>
+        <div class="row g-4">
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'admin_create_club' %}" class="btn btn-outline-primary w-100 py-3 rounded-4 shadow-sm h-100 d-flex flex-column align-items-center justify-content-center border-2">
+                    <i class="bi bi-plus-circle fs-3 mb-2"></i>
+                    <span class="small fw-bold text-uppercase">Create Club</span>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'admin_create_event' %}" class="btn btn-outline-success w-100 py-3 rounded-4 shadow-sm h-100 d-flex flex-column align-items-center justify-content-center border-2">
+                    <i class="bi bi-calendar-plus fs-3 mb-2"></i>
+                    <span class="small fw-bold text-uppercase">Create Event</span>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'send_global_notification' %}" class="btn btn-outline-warning w-100 py-3 rounded-4 shadow-sm h-100 d-flex flex-column align-items-center justify-content-center border-2">
+                    <i class="bi bi-megaphone fs-3 mb-2"></i>
+                    <span class="small fw-bold text-uppercase">Global Notif</span>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'admin_users' %}" class="btn btn-outline-info w-100 py-3 rounded-4 shadow-sm h-100 d-flex flex-column align-items-center justify-content-center border-2">
+                    <i class="bi bi-people fs-3 mb-2"></i>
+                    <span class="small fw-bold text-uppercase">Manage Users</span>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'admin_clubs' %}" class="btn btn-outline-dark w-100 py-3 rounded-4 shadow-sm h-100 d-flex flex-column align-items-center justify-content-center border-2">
+                    <i class="bi bi-mortarboard fs-3 mb-2"></i>
+                    <span class="small fw-bold text-uppercase">Manage Clubs</span>
+                </a>
+            </div>
+            <div class="col-6 col-md-4 col-lg-2">
+                <a href="{% url 'admin_events' %}" class="btn btn-outline-secondary w-100 py-3 rounded-4 shadow-sm h-100 d-flex flex-column align-items-center justify-content-center border-2">
+                    <i class="bi bi-calendar-check fs-3 mb-2"></i>
+                    <span class="small fw-bold text-uppercase">Manage Events</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <!-- Student Messages Section -->
+        <div class="col-lg-12" data-aos="fade-up" data-aos-delay="250">
+            <h3 class="fw-bold text-primary mb-4">Messages from Students</h3>
+            <div class="card border-0 shadow-sm overflow-hidden rounded-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="px-4">Sender</th>
+                                <th>Message Preview</th>
+                                <th>Date</th>
+                                <th class="text-end px-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for msg in student_messages %}
+                            <tr>
+                                <td class="px-4">
+                                    <div class="fw-bold small">{{ msg.title|cut:"Student Message: " }}</div>
+                                    <div class="text-muted smaller">{{ msg.recipient.email }}</div>
+                                </td>
+                                <td class="small text-muted">{{ msg.message|truncatechars:100 }}</td>
+                                <td class="small">{{ msg.created_at|date:"M d, Y" }}</td>
+                                <td class="text-end px-4">
+                                    <a href="{% url 'notification_detail' msg.pk %}" class="btn btn-sm btn-outline-primary rounded-pill px-3">Read Full</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">No student messages yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Approvals Section -->
+        <div class="col-lg-12" data-aos="fade-up" data-aos-delay="300">
+            <h3 class="fw-bold text-primary mb-4">Pending Membership Approvals</h3>
+            <div class="card border-0 shadow-sm overflow-hidden rounded-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="px-4">Student</th>
+                                <th>Club</th>
+                                <th>Requested</th>
+                                <th class="text-end px-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for membership in pending_memberships %}
+                            <tr>
+                                <td class="px-4">
+                                    <div class="fw-bold small">{{ membership.student.profile.full_name|default:membership.student.email }}</div>
+                                    <div class="text-muted smaller">{{ membership.student.email }}</div>
+                                </td>
+                                <td><span class="badge bg-light-blue text-primary rounded-pill">{{ membership.club.name }}</span></td>
+                                <td class="small">{{ membership.joined_at|date:"M d, Y" }}</td>
+                                <td class="text-end px-4">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <form method="POST" action="{% url 'admin_approve_membership' membership.pk %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-success rounded-pill px-3">Approve</button>
+                                        </form>
+                                        <form method="POST" action="{% url 'admin_reject_membership' membership.pk %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">Reject</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center py-4 text-muted">No pending approvals at the moment.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Recent Users Table -->
+        <div class="col-lg-12" data-aos="fade-up" data-aos-delay="300">
+            <h3 class="fw-bold text-primary mb-4">Recently Joined Users</h3>
+            <div class="card border-0 shadow-sm overflow-hidden rounded-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="px-4">User</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Status</th>
+                                <th class="text-end px-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in recent_users %}
+                            <tr>
+                                <td class="px-4">
+                                    <div class="d-flex align-items-center">
+                                        {% if user.profile.profile_picture %}
+                                            <img src="{{ user.profile.profile_picture.url }}" class="rounded-circle me-3" width="35" height="35" style="object-fit: cover;">
+                                        {% else %}
+                                            <div class="bg-light-blue text-primary rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 35px; height: 35px;">
+                                                {{ user.profile.full_name|slice:":1"|default:user.username|slice:":1" }}
+                                            </div>
+                                        {% endif %}
+                                        <div class="fw-bold small">{{ user.profile.full_name|default:user.username }}</div>
+                                    </div>
+                                </td>
+                                <td class="small">{{ user.email }}</td>
+                                <td>
+                                    {% if user.is_staff %}
+                                        <span class="badge bg-danger rounded-pill">Admin</span>
+                                    {% elif user.profile.is_club_leader %}
+                                        <span class="badge bg-warning text-dark rounded-pill">Leader</span>
+                                    {% else %}
+                                        <span class="badge bg-info text-dark rounded-pill">Student</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if user.is_active %}
+                                        <span class="badge bg-success rounded-pill">Active</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary rounded-pill">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end px-4">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <a href="{% url 'admin_notify_user' user.pk %}" class="btn btn-sm btn-outline-info rounded-pill px-3">Notify</a>
+                                        {% if not user.profile.is_club_leader and not user.is_staff %}
+                                        <form method="POST" action="{% url 'promote_leader' user.pk %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-warning rounded-pill">Promote</button>
+                                        </form>
+                                        {% endif %}
+                                        <form method="POST" action="{% url 'deactivate_user' user.pk %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm {% if user.is_active %}btn-outline-secondary{% else %}btn-outline-success{% endif %} rounded-pill">
+                                                {% if user.is_active %}Deactivate{% else %}Activate{% endif %}
+                                            </button>
+                                        </form>
+                                        <form method="POST" action="{% url 'delete_user' user.pk %}" onsubmit="return confirm('Are you sure you want to delete this user?')">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill"><i class="bi bi-trash"></i></button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
